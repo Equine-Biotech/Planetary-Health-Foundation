@@ -1,0 +1,1778 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <title>Planetary Health Foundation</title>
+<link rel="icon" type="image/x-icon" href="planet-images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="keywords" content="PetBioTech, healthcare foundation">
+<link rel="stylesheet" href="planet-1.css">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Mono:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --deep: #ffffff;
+    --panel: #f8fafc;
+    --card: #f1f5f9;
+    --border: rgba(0,0,0,0.1);
+    --accent1: #0284c7;
+    --accent2: #16a34a;
+    --accent3: #dc2626;
+    --accent4: #7e22ce;
+    --accent5: #b45309;
+    --text: #0f172a;
+    --muted: #1e293b;
+    --glow: rgba(79,195,247,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--deep);
+    font-family: 'Sora', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 80% 40% at 20% 10%, rgba(79,195,247,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(105,240,174,0.03) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(171,71,188,0.02) 0%, transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+
+  header {
+    position:relative; z-index:10;
+    padding: 28px 48px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo-block { display:flex; align-items:center; gap:16px; }
+  .logo-icon {
+    width:48px; height:48px; border-radius:12px;
+    background: linear-gradient(135deg, #4fc3f7 0%, #69f0ae 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; box-shadow: 0 0 24px rgba(79,195,247,0.4);
+  }
+  .logo-text h1 { font-size:20px; font-weight:700; letter-spacing:-0.3px; color: #000; }
+  .logo-text p { font-size:11px; color:#1e293b; font-family:'DM Mono',monospace; letter-spacing:0.5px; font-weight:600; }
+  .header-meta { display:flex; gap:24px; }
+  .meta-pill {
+    padding:6px 14px; border-radius:20px;
+    background: rgba(0,0,0,0.06);
+    border:1px solid var(--border);
+    font-size:11px; font-family:'DM Mono',monospace; color:#1e293b;
+    display:flex; align-items:center; gap:6px;
+  }
+  .meta-pill span { color:var(--accent1); font-weight:600; }
+
+  nav {
+    position:sticky; top:0; z-index:20;
+    background: rgba(255,255,255,0.95); backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+    padding: 0 48px;
+    display:flex; gap:0; overflow-x:auto;
+  }
+  .tab {
+    padding:14px 22px;
+    font-size:12px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase;
+    color:#334155; cursor:pointer; border-bottom:2px solid transparent;
+    white-space:nowrap; transition:all 0.2s; font-family:'DM Mono',monospace;
+    display:flex; align-items:center; gap:8px;
+  }
+  .tab:hover { color:#0f172a; }
+  .tab.active { color:var(--accent1); border-bottom-color:var(--accent1); }
+  .tab-icon { font-size:14px; }
+
+  .content { position:relative; z-index:1; }
+  .section { display:none; padding:40px 48px 60px; }
+  .section.active { display:block; }
+  .section-title {
+    font-family:'Playfair Display',serif;
+    font-size:32px; font-weight:700; margin-bottom:6px;
+    color: #0f172a;
+  }
+  .section-sub { font-size:13px; color:#1e293b; margin-bottom:36px; font-family:'DM Mono',monospace; font-weight:600; }
+
+  .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px; }
+  .grid-2-1 { display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-bottom:28px; }
+  .grid-1-2 { display:grid; grid-template-columns:1fr 2fr; gap:20px; margin-bottom:28px; }
+
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px; position:relative; overflow:hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform:translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--accent-line, var(--accent1)), transparent);
+    opacity:0.6;
+  }
+  .card.green { --accent-line: var(--accent2); }
+  .card.orange { --accent-line: var(--accent3); }
+  .card.purple { --accent-line: var(--accent4); }
+  .card.yellow { --accent-line: var(--accent5); }
+
+  .card-label { font-size:13px; font-family:'DM Mono',monospace; color:#0f172a; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px; font-weight:700; }
+  .card-value { font-size:36px; font-weight:700; line-height:1; color:#0f172a; }
+  .card-unit { font-size:14px; color:#1e293b; font-weight:600; margin-left:4px; }
+  .card-sub { font-size:11px; color:#1e293b; margin-top:4px; font-weight:500; }
+  .card-title { font-size:14px; font-weight:700; margin-bottom:12px; color:#0f172a; }
+
+  .metric { display:flex; flex-direction:column; }
+  .metric-num { font-size:32px; font-weight:800; color:var(--accent1); font-family:'DM Mono',monospace; }
+  .metric-num.green { color:var(--accent2); }
+  .metric-num.orange { color:var(--accent3); }
+  .metric-num.yellow { color:var(--accent5); }
+  .metric-num.purple { color:var(--accent4); }
+
+  .prog-row { margin-bottom:14px; }
+  .prog-label { display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; }
+  .prog-label span:first-child { color:#0f172a; font-weight:600; }
+  .prog-label span:last-child { color:#1e293b; font-family:'DM Mono',monospace; font-size:11px; }
+  .prog-track { height:6px; background:rgba(0,0,0,0.08); border-radius:4px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:4px; transition:width 1s ease; }
+  .prog-fill.blue { background: linear-gradient(90deg, #0284c7, #0369a1); }
+  .prog-fill.green { background: linear-gradient(90deg, #16a34a, #15803d); }
+  .prog-fill.orange { background: linear-gradient(90deg, #dc2626, #b91c1c); }
+  .prog-fill.purple { background: linear-gradient(90deg, #7e22ce, #6b21a8); }
+  .prog-fill.yellow { background: linear-gradient(90deg, #b45309, #92400e); }
+
+  .data-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .data-table th {
+    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.8px;
+    color:#0f172a; text-transform:uppercase; padding:8px 12px;
+    border-bottom:1px solid var(--border); text-align:left; font-weight:700;
+  }
+  .data-table td { padding:9px 12px; border-bottom:1px solid rgba(0,0,0,0.08); color:#1e293b; font-size:12px; }
+  .data-table tr:last-child td { border-bottom:none; }
+  .data-table tr:hover td { background:rgba(0,0,0,0.04); }
+
+  .badge {
+    display:inline-block; padding:2px 8px; border-radius:4px;
+    font-size:10px; font-family:'DM Mono',monospace; font-weight:500;
+  }
+  .badge-good { background:rgba(22,163,74,0.15); color:#15803d; border:1px solid rgba(22,163,74,0.3); }
+  .badge-warn { background:rgba(180,83,9,0.12); color:#92400e; border:1px solid rgba(180,83,9,0.3); }
+  .badge-bad { background:rgba(220,38,38,0.12); color:#b91c1c; border:1px solid rgba(220,38,38,0.3); }
+  .badge-info { background:rgba(2,132,199,0.12); color:#0369a1; border:1px solid rgba(2,132,199,0.3); }
+
+  .chart-wrap { position:relative; width:100%; }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #f1f5f9 0%, #ffffff 100%);
+    border:1px solid var(--border); border-radius:20px; padding:36px 40px;
+    margin-bottom:28px; position:relative; overflow:hidden;
+  }
+  .hero-banner::after {
+    content:''; position:absolute; right:-60px; top:-60px;
+    width:300px; height:300px; border-radius:50%;
+    background: radial-gradient(circle, rgba(79,195,247,0.06) 0%, transparent 70%);
+  }
+  .hero-banner h2 { font-family:'Playfair Display',serif; font-size:26px; margin-bottom:8px; }
+  .hero-banner p { font-size:13px; color:#1e293b; line-height:1.7; text-align:justify; }
+  .pillars-row { display:flex; gap:16px; margin-top:24px; }
+  .pillar-chip {
+    padding:10px 20px; border-radius:10px; font-size:12px; font-weight:600;
+    display:flex; align-items:center; gap:8px;
+  }
+  .pillar-chip.h { background:rgba(2,132,199,0.10); border:1px solid rgba(2,132,199,0.30); color:#0284c7; }
+  .pillar-chip.a { background:rgba(22,163,74,0.10); border:1px solid rgba(22,163,74,0.30); color:#15803d; }
+  .pillar-chip.e { background:rgba(220,38,38,0.10); border:1px solid rgba(220,38,38,0.30); color:#b91c1c; }
+
+  .venn-container { display:flex; justify-content:center; align-items:center; padding:20px 0; }
+  .nexus-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .nexus-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:20px;
+  }
+  .nexus-card h4 { font-size:13px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .nexus-card ul { list-style:none; }
+  .nexus-card ul li {
+    font-size:12px; color:#1e293b; padding:5px 0;
+    border-bottom:1px solid rgba(0,0,0,0.08);
+    display:flex; align-items:flex-start; gap:8px; line-height:1.5;
+  }
+  .nexus-card ul li::before { content:'→'; color:var(--accent1); flex-shrink:0; }
+
+  .risk-ring { text-align:center; }
+  .risk-value { font-size:48px; font-weight:800; font-family:'DM Mono',monospace; }
+  .risk-label { font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+
+  .divider { height:1px; background:var(--border); margin:28px 0; }
+
+  /* ── Interconnectedness graph styles ── */
+  #interconnect-graph-wrapper {
+    width: 100%;
+    height: 540px;
+    position: relative;
+    overflow: hidden;
+  }
+  #interconnect-svg {
+    width: 100%;
+    height: 100%;
+  }
+  .graph-node { cursor: pointer; }
+  .graph-node circle {
+    transition: r 0.2s, filter 0.2s;
+  }
+  .graph-node:hover circle {
+    filter: brightness(1.25);
+  }
+  .graph-node text { pointer-events: none; font-family: 'DM Mono', monospace; }
+  .graph-link { stroke-opacity: 0.55; }
+  .tooltip-box {
+    position: absolute; background: rgba(15,23,42,0.92);
+    color: #e2e8f0; border-radius: 10px; padding: 12px 16px;
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    pointer-events: none; opacity: 0; transition: opacity 0.18s;
+    max-width: 260px; line-height: 1.6; z-index: 100;
+    border: 1px solid rgba(79,195,247,0.25);
+  }
+  .tooltip-box.visible { opacity: 1; }
+  .tooltip-title { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #4fc3f7; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .section.active .card,
+  .section.active .hero-banner {
+    animation: fadeUp 0.4s ease both;
+  }
+  .section.active .card:nth-child(2) { animation-delay:0.05s; }
+  .section.active .card:nth-child(3) { animation-delay:0.1s; }
+  .section.active .card:nth-child(4) { animation-delay:0.15s; }
+
+  @media(max-width:900px){
+    .grid-5,.grid-4,.grid-3 { grid-template-columns:1fr 1fr; }
+    .grid-2,.grid-2-1,.grid-1-2 { grid-template-columns:1fr; }
+    .nexus-grid { grid-template-columns:1fr; }
+    .section { padding:24px 20px; }
+    header { padding:16px 20px; flex-direction:column; gap:12px; }
+    nav { padding:0 16px; }
+  }
+</style>
+</head>
+
+<body style="background-color:#fafbef;">
+
+<img class="toplogo" src="planet-images/logo3.png" style="max-width:11%;height:auto;" alt="">
+
+<center>
+<br>
+  <span class="customfont">
+    <font color="#3c3a6c">Planetary Health Foundation</font>
+  </span>
+
+    <br>
+  <span class="customfont2">
+    <font color="#3c3a6c">
+    A &nbsp; Nonprofit &nbsp; Initiative &nbsp; by &nbsp;
+       Equine &nbsp; Biotech &nbsp;
+    </font>
+    <br><br>
+  </span>
+</center>
+
+<!-- Navigation Bar -->
+<div id="navbar">
+  <a href="index.html"><b>Home</b></a>
+  <a href="ohi.htm"><b>One Health Initiatives</b></a>
+  <a href="projects.htm"><b>Projects</b></a>
+<a class="noHover"><span style="color:orange;"><b>One Health Dashboard</b></span></a>
+  <a href="events.htm"><b>Events</b></a>
+  <a href="gallery.htm"><b>Gallery</b></a>
+  <a href="contact.htm"><b>Contact</b></a>
+</div>
+
+<br>
+
+
+<header>
+  <div class="logo-block">
+    <div class="logo-icon">🌍</div>
+    <div class="logo-text">
+      <h1 style="font-size: 50px;">One Health Village </h1>
+      <p>BETTAHALASURU · KARNATAKA · PLANETARY HEALTH FOUNDATION</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div class="meta-pill">📍 Bangalore Rural, KA</div>
+    <div class="meta-pill">Population <span>~3,573</span></div>
+    <div class="meta-pill">AQI <span>135</span></div>
+    <div class="meta-pill">Humidity <span>37%</span></div>
+  </div>
+</header>
+
+<nav>
+  <div class="tab active" onclick="showTab('overview')"><span class="tab-icon">⬡</span>Overview</div>
+  <div class="tab" onclick="showTab('human')"><span class="tab-icon">👤</span>Human Pillar</div>
+  <div class="tab" onclick="showTab('animal')"><span class="tab-icon">🐾</span>Animal Pillar</div>
+  <div class="tab" onclick="showTab('environment')"><span class="tab-icon">🌿</span>Environment Pillar</div>
+  <div class="tab" onclick="showTab('interconnect')"><span class="tab-icon">⟳</span>Interconnectedness</div>
+</nav>
+
+<div class="content">
+
+<!-- ========== OVERVIEW ========== -->
+<div id="overview" class="section active">
+  <div class="hero-banner">
+    <h2>One Health Dashboard</h2>
+    <p>A science-driven, integrated data platform assessing the health of humans, animals, and the environment at the village interface — built on the One Health framework by Planetary Health Foundation, an initiative of Equine Biotech, IISc.</p>
+    <div class="pillars-row">
+      <div class="pillar-chip h">👤 Human Health</div>
+      <div class="pillar-chip a">🐾 Animal Health</div>
+      <div class="pillar-chip e">🌿 Environment</div>
+    </div>
+  </div>
+
+  <!-- CHANGE 2: Added Birds card → now grid-5 -->
+  <div class="grid-5">
+    <div class="card">
+      <div class="card-label">Households</div>
+      <div class="card-value" style="font-size:28px;">900</div>
+    </div>
+    <div class="card green">
+      <div class="card-label">Livestock</div>
+      <div class="card-value" style="font-size:28px;">700–1k</div>
+    </div>
+    <div class="card orange">
+      <div class="card-label">Stray Dogs</div>
+      <div class="card-value" style="font-size:28px;">73+</div>
+    </div>
+    <div class="card orange">
+      <div class="card-label">Avian Species</div>
+      <div class="card-value" style="font-size:28px;">27+</div>
+    </div>
+    <div class="card purple">
+      <div class="card-label">Air Quality Index</div>
+      <div class="card-value" style="color:var(--accent5)">135<span class="card-unit">AQI</span></div>
+      <div style="margin-top:10px;">
+        <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;">
+          <div style="flex:1;background:#69f0ae;border-radius:4px;" title="Good (0–50)"></div>
+          <div style="flex:1;background:#ffca28;border-radius:4px;" title="Moderate (51–100)"></div>
+          <div style="flex:1;background:#ff9800;border-radius:4px;box-shadow:0 0 0 2px #ff9800,0 0 0 3px #fff;" title="Unhealthy Sensitive (101–150)"></div>
+          <div style="flex:1;background:#ff7043;border-radius:4px;" title="Unhealthy (151–200)"></div>
+          <div style="flex:1;background:#ab47bc;border-radius:4px;" title="Very Unhealthy (201–300)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:4px;">
+          <span style="color:#15803d">Good</span><span style="color:#92400e">Moderate</span><span style="color:#c2410c;font-weight:700">▲ Now</span><span style="color:#b91c1c">Unhealthy</span><span style="color:#6b21a8">Very</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-label">Ambient Humidity</div>
+      <div class="metric-num blue" style="color:var(--accent1); font-size:42px; font-family:'DM Mono',monospace; font-weight:800;">37%</div>
+    </div>
+    <div class="card green">
+      <div class="card-label">ABC Program </div>
+      <div class="metric-num green" style="font-size:42px; font-family:'DM Mono',monospace; font-weight:800;">17+</div>
+    </div>
+    <div class="card orange">
+      <div class="card-label">Water Sources Tested</div>
+      <div class="metric-num orange" style="font-size:42px; font-family:'DM Mono',monospace; font-weight:800;">10</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- CHANGE 3: Radar chart centred properly -->
+    <div class="card">
+	<div class="card-title">One Health Surveillance Summary</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#0f172a;">
+            <span style="display:inline-block;width:18px;height:3px;background:#0284c7;border-radius:2px;"></span>Current Status
+          </span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#0f172a;">
+            <span style="display:inline-block;width:18px;height:0;border-top:2.5px dashed #16a34a;"></span>Target (80/100)
+          </span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#0f172a;">
+            <span style="display:inline-block;width:14px;height:10px;background:rgba(2,132,199,0.15);border:1.5px solid #0284c7;border-radius:2px;"></span>Gap to Target
+          </span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#b91c1c;">
+            <span style="display:inline-block;width:10px;height:10px;background:rgba(220,38,38,0.2);border-radius:50%;"></span>Critical (&lt;40)
+          </span>
+        </div>
+      </div>
+      <div style="font-size:10px;color:#374151;font-family:'DM Mono',monospace;padding:5px 8px;background:rgba(220,38,38,0.06);border-radius:6px;border-left:3px solid #dc2626;margin-bottom:6px;">
+        ⚠ <strong style="color:#b91c1c;">Water Quality (28)</strong> &amp; <strong style="color:#b91c1c;">Soil Health (35)</strong> are critical — far below the 80-point target. <strong style="color:#15803d;">Animal Health (62)</strong> is nearest to target.
+      </div>
+      <div style="height:280px; display:flex; align-items:center; justify-content:center; position:relative;">
+        <canvas id="overviewRadar" style="max-width:100%; max-height:100%;"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Key Risk Indicators at a Glance</div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Water Contamination Risk</span><span>High — 8/10 samples exceed WHO TDS limits</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:80%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Vector-borne Disease Pressure</span><span>Moderate — seasonal spikes</span></div>
+        <div class="prog-track"><div class="prog-fill yellow" style="width:58%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>AMR Antibiotic Residue Risk</span><span>Low — within safe limits</span></div>
+        <div class="prog-track"><div class="prog-fill green" style="width:22%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Stray Dog Rabies Risk</span><span>Moderate — 13% infected in neutered pop.</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:50%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Air Quality Index</span><span>135 AQI — Unhealthy for sensitive groups</span></div>
+        <div class="prog-track"><div class="prog-fill yellow" style="width:67%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Soil Microbial Load</span><span>Very High — horse stable soil TNTC</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:85%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>E. coli/Enterobacter Presence</span><span>Detected in lake & soil samples</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:72%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== HUMAN PILLAR ========== -->
+<div id="human" class="section">
+  <div class="section-title">Human Pillar</div>
+  <div class="section-sub">PRIMARY HEALTH CENTRE · BETTAHALASURU </div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-label">Total Population</div>
+      <div class="card-value">3,573</div>
+      <div style="display:flex;gap:12px;margin-top:8px;">
+        <div style="padding:6px 12px;background:rgba(79,195,247,0.1);border-radius:8px;border:1px solid rgba(79,195,247,0.2);text-align:center;">
+          <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;">♂ MALE</div>
+          <div style="font-size:18px;font-weight:700;color:#0284c7;font-family:'DM Mono',monospace;">1,817</div>
+        </div>
+        <div style="padding:6px 12px;background:rgba(171,71,188,0.1);border-radius:8px;border:1px solid rgba(171,71,188,0.2);text-align:center;">
+          <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;">♀ FEMALE</div>
+          <div style="font-size:18px;font-weight:700;color:#6b21a8;font-family:'DM Mono',monospace;">1,756</div>
+        </div>
+      </div>
+    </div>
+    <div class="card green">
+      <div class="card-label">PHC Services</div>
+      <div class="card-value" style="font-size:28px;">8+</div>
+      <div class="card-sub" style="font-size:10px;">Screening programs active</div>
+    </div>
+    <div class="card orange" style="grid-column:span 2;">
+      <div class="card-label" style="margin-bottom:6px;">Vector-Borne Disease — Rainfall Correlation & Key Findings</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:120px;padding:10px;background:rgba(79,195,247,0.08);border-radius:8px;border-left:3px solid #4fc3f7;">
+          <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:2px;">🦟 MALARIA</div>
+          <div style="font-size:20px;font-weight:700;color:#0284c7;font-family:'DM Mono',monospace;">30–50/yr</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">Peak during monsoon. RDT used at PHC.</div>
+        </div>
+        <div style="flex:1;min-width:120px;padding:10px;background:rgba(255,112,67,0.08);border-radius:8px;border-left:3px solid #b91c1c;">
+          <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:2px;">🦟 DENGUE</div>
+          <div style="font-size:20px;font-weight:700;color:#b91c1c;font-family:'DM Mono',monospace;">60 cases</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">2022 spike — high rainfall, standing water.</div>
+        </div>
+        <div style="flex:1;min-width:120px;padding:10px;background:rgba(171,71,188,0.08);border-radius:8px;border-left:3px solid #ab47bc;">
+          <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:2px;">🦟 CHIKUNGUNYA</div>
+          <div style="font-size:20px;font-weight:700;color:#6b21a8;font-family:'DM Mono',monospace;">10–25/yr</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">Sporadic post-monsoon. Nets distributed.</div>
+        </div>
+        <div style="flex:1;min-width:140px;padding:10px;background:rgba(255,202,40,0.08);border-radius:8px;border-left:3px solid #ffca28;">
+          <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:2px;">🌧 RAINFALL LINK</div>
+          <div style="font-size:11px;color:#92400e;font-weight:600;margin-top:2px;">High correlation</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;">↑ Rainfall → ↑ Vector breeding → ↑ Disease burden (2022 confirmed)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Major Diseases at PHC (2020–2024)</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px;">Relative prevalence score (0–100). Longer bar = higher disease burden in the village.</div>
+      <div style="height:240px;"><canvas id="diseasesChart"></canvas></div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:10px;padding:3px 8px;border-radius:4px;background:rgba(255,112,67,0.12);color:#b91c1c;font-family:'DM Mono',monospace;">● High burden (&gt;60)</span>
+        <span style="font-size:10px;padding:3px 8px;border-radius:4px;background:rgba(255,202,40,0.12);color:#92400e;font-family:'DM Mono',monospace;">● Moderate (40–60)</span>
+        <span style="font-size:10px;padding:3px 8px;border-radius:4px;background:rgba(105,240,174,0.12);color:#15803d;font-family:'DM Mono',monospace;">● Low (&lt;40)</span>
+      </div>
+    </div>
+    <div class="card green">
+      <div class="card-title">Vector-Borne Disease Trend (Annual Cases)</div>
+      <div style="height:240px;"><canvas id="vectorChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Disease Burden by Category</div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Hypertension & CVD</span><span>Rising (age 40+)</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:72%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Diabetes (Type 2)</span><span>Growing — lifestyle factors</span></div>
+        <div class="prog-track"><div class="prog-fill yellow" style="width:65%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Tuberculosis</span><span>Endemic — lower SES groups</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:45%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Anemia (women & children)</span><span>Nutritional deficiency</span></div>
+        <div class="prog-track"><div class="prog-fill purple" style="width:55%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Malaria (seasonal)</span><span>30–50 cases/yr</span></div>
+        <div class="prog-track"><div class="prog-fill blue" style="width:35%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Dengue</span><span>60 cases (2022 spike)</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:48%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Leptospirosis</span><span>15 cases (2021)</span></div>
+        <div class="prog-track"><div class="prog-fill green" style="width:18%"></div></div>
+      </div>
+    </div>
+    <div class="card purple">
+      <div class="card-title">PHC Screening Programs</div>
+      <table class="data-table">
+        <thead><tr><th>Screening Type</th><th>Frequency</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Blood Pressure Monitoring</td><td>Weekly</td><td><span class="badge badge-good">Active</span></td></tr>
+          <tr><td>Blood Sugar Testing</td><td>Weekly</td><td><span class="badge badge-good">Active</span></td></tr>
+          <tr><td>Antenatal Care</td><td>Weekly</td><td><span class="badge badge-good">Active</span></td></tr>
+          <tr><td>TB Sputum / Chest X-Ray</td><td>Symptomatic</td><td><span class="badge badge-good">Active</span></td></tr>
+          <tr><td>Malaria & Dengue RDT</td><td>Peak seasons</td><td><span class="badge badge-warn">Seasonal</span></td></tr>
+          <tr><td>HIV Testing</td><td>On request</td><td><span class="badge badge-good">Active</span></td></tr>
+          <tr><td>Eye & Vision Screening</td><td>Health camps</td><td><span class="badge badge-info">Periodic</span></td></tr>
+          <tr><td>Anemia (Hemoglobin)</td><td>Weekly</td><td><span class="badge badge-good">Active</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ANIMAL PILLAR ========== -->
+<div id="animal" class="section">
+  <div class="section-title">Animal Pillar</div>
+  <div class="section-sub">STRAY DOG MANAGEMENT · LIVESTOCK AMR · POULTRY & PIGGERY · BETTAHALASURU</div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-label">Stray Dogs</div>
+      <div class="card-value">73+</div>
+      <div class="card-sub"></div>
+    </div>
+    <div class="card green">
+      <div class="card-label">ABC Mar–2024 (Bettahalasuru)</div>
+      <div class="card-value">17+</div>
+      <div class="card-sub">Neutered + anti-rabies shots</div>
+    </div>
+    <div class="card orange">
+      <div class="card-label">Rabies Infection(post-ABC)</div>
+      <div class="card-value" style="color:var(--accent3)">&#8595;13%</div>
+      <div class="card-sub">Reduction in rabies cases</div>
+    </div>
+    <div class="card purple">
+      <div class="card-label">Livestock Monitored</div>
+      <div class="card-value">700–1k</div>
+      <div class="card-sub">Via vet health department</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Stray Dog ABC — Bettahalasuru (March 2024)</div>
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Activity</th><th>Count</th></tr></thead>
+        <tbody>
+          <tr><td>05-Mar-2024</td><td>Dogs picked up from Bettahalasuru village</td><td><span class="badge badge-info">17</span></td></tr>
+          <tr><td>06-Mar-2024</td><td>Neutering completed + anti-rabies vaccination</td><td><span class="badge badge-good">17</span></td></tr>
+          <tr><td>07–10-Mar-2024</td><td>Post-operative care + antibiotic shots (4 days)</td><td><span class="badge badge-good">All 17</span></td></tr>
+          <tr><td>11-Mar-2024</td><td>Released at original pickup location</td><td><span class="badge badge-good">17</span></td></tr>
+        </tbody>
+      </table>
+      <div class="divider"></div>
+      <div class="card-label" style="margin-bottom:10px">ABC Program Key Insight</div>
+      <p style="font-size:12px; color:var(--muted); line-height:1.7;">Neutralization significantly reduces population growth, but rabies vaccination must accompany ABC programs. Neutered populations show a <strong style="color:var(--accent3)">13%</strong> infection rate vs <strong style="color:var(--accent2)">9%</strong> in non-neutered — requiring a combined population control + vaccination strategy.</p>
+    </div>
+    <div class="card green">
+      <div class="card-title">Rabies Infection: With vs Without ABC Program (5-Year Projection)</div>
+      <div style="height:240px;"><canvas id="rabiesChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card orange">
+      <div class="card-title">Livestock Antimicrobial Resistance (AMR) Findings</div>
+      <table class="data-table">
+        <thead><tr><th>Antibiotic</th><th>Sample Type</th><th>Level Found</th><th>Permissible</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Doxycycline</td><td>Pig Excreta</td><td>0.000002 mg/g</td><td>0.02 mg/g</td><td><span class="badge badge-good">Safe</span></td></tr>
+          <tr><td>Doxycycline</td><td>Hen Excreta</td><td>0.00348 mg/g</td><td>0.02 mg/g</td><td><span class="badge badge-good">Safe</span></td></tr>
+          <tr><td>Amoxicillin</td><td>Feed</td><td>None detected</td><td>—</td><td><span class="badge badge-good">Clear</span></td></tr>
+          <tr><td>Amoxicillin</td><td>Excreta</td><td>None detected</td><td>—</td><td><span class="badge badge-good">Clear</span></td></tr>
+          <tr><td>Amoxicillin</td><td>Water</td><td>None detected</td><td>—</td><td><span class="badge badge-good">Clear</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:16px; padding:12px; background:rgba(105,240,174,0.06); border-radius:8px; border-left:3px solid var(--accent2);">
+        <p style="font-size:12px; color:var(--muted); line-height:1.6;">Detection method: HPLC analysis on feed, excreta, and water samples. Current antibiotic levels pose <strong style="color:var(--accent2)">no immediate AMR risk</strong>, but ongoing monitoring is essential.</p>
+      </div>
+    </div>
+    <div class="card purple">
+      <div class="card-title">Antibiotic Level vs Permissible Limit</div>
+      <div style="height:240px;"><canvas id="amrChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ENVIRONMENT PILLAR ========== -->
+<div id="environment" class="section">
+  <div class="section-title">Environment Pillar</div>
+  <div class="section-sub">WATER · MICROBIOLOGY · GRAM STAINING · SOIL · AIR QUALITY</div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-label">AQI Level</div>
+      <div class="card-value" style="color:var(--accent5)">135</div>
+      <div class="card-sub">Unhealthy for sensitive groups</div>
+      <div style="margin-top:10px;">
+        <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;">
+          <div style="flex:1;background:#69f0ae;border-radius:4px;" title="Good (0–50)"></div>
+          <div style="flex:1;background:#ffca28;border-radius:4px;" title="Moderate (51–100)"></div>
+          <div style="flex:1;background:#ff9800;border-radius:4px;box-shadow:0 0 0 2px #ff9800,0 0 0 3px #fff;" title="Unhealthy Sensitive (101–150)"></div>
+          <div style="flex:1;background:#ff7043;border-radius:4px;" title="Unhealthy (151–200)"></div>
+          <div style="flex:1;background:#ab47bc;border-radius:4px;" title="Very Unhealthy (201–300)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:4px;">
+          <span style="color:#15803d">Good</span><span style="color:#92400e">Mod.</span><span style="color:#c2410c;font-weight:700">▲ 135</span><span style="color:#b91c1c">Unhlthy</span><span style="color:#6b21a8">V.Bad</span>
+        </div>
+      </div>
+    </div>
+    <div class="card green">
+      <div class="card-label">Humidity</div>
+      <div class="card-value">37%</div>
+      <div class="card-sub">Low — respiratory risk elevated</div>
+    </div>
+    <div class="card orange">
+      <div class="card-label">Effluent TDS (Sample 1)</div>
+      <div class="card-value">1,420</div>
+      <div class="card-sub">ppm — WHO limit: 500 ppm</div>
+    </div>
+    <div class="card purple">
+      <div class="card-label">Gram Staining: Gram –ve</div>
+      <div class="card-value">100%</div>
+      <div class="card-sub">All 26 isolates — water & soil</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Water Quality — Physicochemical Parameters (10 Samples)</div>
+      <div style="height:260px;"><canvas id="waterChart"></canvas></div>
+    </div>
+    <div class="card green">
+      <div class="card-title">Dissolved Oxygen vs TDS — All Sources</div>
+      <div style="height:260px;"><canvas id="doChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-title">Water Quality Summary Table — Full Panel</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Sample</th><th>Source</th><th>pH</th><th>EC (µS)</th><th>TDS (ppm)</th><th>DO (mg/L)</th><th>Turbidity (NTU)</th><th>Drinking?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>S1</td><td>Effluent Household</td><td>7.52</td><td>1990</td><td>1420</td><td>1.8</td><td>10.46</td><td><span class="badge badge-bad">Unfit</span></td></tr>
+        <tr><td>S2</td><td>Borewell (Closed Tank)</td><td>7.42</td><td>1549</td><td>1120</td><td>6.55</td><td>7.12</td><td><span class="badge badge-warn">Treat First</span></td></tr>
+        <tr><td>S3</td><td>Borewell (Open Tank)</td><td>7.33</td><td>1619</td><td>1150</td><td>6.17</td><td>0.43</td><td><span class="badge badge-warn">Treat First</span></td></tr>
+        <tr><td>S4</td><td>Effluent (Common Drain)</td><td>7.35</td><td>1193</td><td>912</td><td>7.89</td><td>3.56</td><td><span class="badge badge-bad">Unfit</span></td></tr>
+        <tr><td>S5</td><td>Right Lake</td><td>7.73</td><td>443</td><td>312</td><td>9.48</td><td>2.99</td><td><span class="badge badge-warn">Borderline</span></td></tr>
+        <tr><td>S6</td><td>Bund Water</td><td>7.55</td><td>624</td><td>305</td><td>8.62</td><td>1.30</td><td><span class="badge badge-info">Agriculture</span></td></tr>
+        <tr><td>S7</td><td>Left Lake</td><td>8.41</td><td>720</td><td>288</td><td>9.26</td><td>2.08</td><td><span class="badge badge-warn">Borderline</span></td></tr>
+        <tr><td>S8</td><td>Central Lake</td><td>7.72</td><td>846</td><td>297</td><td>9.13</td><td>1.42</td><td><span class="badge badge-warn">Borderline</span></td></tr>
+        <tr><td>S9</td><td>Poultry Farm Borewell</td><td>6.61</td><td>538</td><td>378</td><td>7.03</td><td>0.32</td><td><span class="badge badge-warn">Treat First</span></td></tr>
+        <tr><td>S10</td><td>Piggery Water</td><td>6.25</td><td>112</td><td>204</td><td>8.91</td><td>BDL</td><td><span class="badge badge-info">Agriculture</span></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:10px;font-size:11px;color:var(--muted)">WHO drinking water TDS limit: 500 ppm | Turbidity limit: &lt;1 NTU | DO &gt;6 mg/L recommended</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card orange">
+      <div class="card-title">Microbial Analysis — Water Samples (Lake Entries)</div>
+      <table class="data-table">
+        <thead><tr><th>Sample</th><th>Location</th><th>NA Plate</th><th>EMB Indicator</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>S1</td><td>Lake BH Entry 1</td><td>Moderate (257 col)</td><td>Enterobacter aerogenes</td><td><span class="badge badge-warn">Moderate</span></td></tr>
+          <tr><td>S2</td><td>Lake BH Entry 2</td><td>TNTC</td><td>Enterobacter aerogenes</td><td><span class="badge badge-bad">High</span></td></tr>
+          <tr><td>S3</td><td>Lake BH Entry 3</td><td>TNTC</td><td>Enterobacter aerogenes</td><td><span class="badge badge-bad">High</span></td></tr>
+          <tr><td>S4</td><td>Lake BH 2</td><td>High (380 col)</td><td>Enterobacter aerogenes</td><td><span class="badge badge-warn">Moderate</span></td></tr>
+          <tr><td>S5</td><td>Lake EF 1</td><td>TNTC</td><td>High coliform load</td><td><span class="badge badge-bad">High</span></td></tr>
+          <tr><td>S6</td><td>Lake BH 3</td><td>TNTC / 200</td><td>Mixed enteric flora</td><td><span class="badge badge-bad">High</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px; font-size:11px; color:var(--muted)">Media: NA, EMB, XLD | Incubation: 37°C, 24 hrs | Date: 22/01/2026</div>
+    </div>
+    <div class="card purple">
+      <div class="card-title">Soil Microbial Load — Three Sites</div>
+      <div style="height:220px;"><canvas id="soilChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card green">
+      <div class="card-title">Gram Staining Summary — 26 Isolates</div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Gram Negative (all isolates)</span><span>26/26 = 100%</span></div>
+        <div class="prog-track"><div class="prog-fill orange" style="width:100%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Bacillus morphology</span><span>~65% of isolates</span></div>
+        <div class="prog-track"><div class="prog-fill blue" style="width:65%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Cocci morphology</span><span>~35% of isolates</span></div>
+        <div class="prog-track"><div class="prog-fill green" style="width:35%"></div></div>
+      </div>
+      <div class="prog-row">
+        <div class="prog-label"><span>Mucoid layer presence</span><span>~30% of isolates</span></div>
+        <div class="prog-track"><div class="prog-fill purple" style="width:30%"></div></div>
+      </div>
+      <div style="margin-top:14px; padding:12px; background:rgba(255,112,67,0.06); border-radius:8px; border-left:3px solid var(--accent3);">
+        <p style="font-size:12px; color:var(--muted); line-height:1.6;">All 26 tested isolates from water and soil samples were <strong style="color:var(--accent3)">Gram-negative</strong>. Dominant types include rod-shaped (Bacillus) and spherical (Cocci) forms. Mucoid layers observed in ~30% suggest capsule-forming, potentially pathogenic organisms.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Air Quality & Atmospheric Conditions</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px;">Doughnut shows current AQI (135) vs headroom to max (200). Scale: 0–300.</div>
+      <div style="height:220px;"><canvas id="airChart"></canvas></div>
+      <!-- AQI Scale legend -->
+      <div style="margin-top:10px;">
+        <div style="display:flex;height:8px;border-radius:5px;overflow:hidden;gap:1px;">
+          <div style="flex:50;background:#69f0ae;" title="Good 0–50"></div>
+          <div style="flex:50;background:#ffca28;" title="Moderate 51–100"></div>
+          <div style="flex:50;background:#ff9800;outline:2px solid #ff9800;" title="Unhealthy Sensitive 101–150"></div>
+          <div style="flex:50;background:#ff7043;" title="Unhealthy 151–200"></div>
+          <div style="flex:100;background:#ab47bc;" title="Very Unhealthy 201–300"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:3px;">
+          <span>0</span><span style="color:#15803d">Good</span><span style="color:#92400e">Moderate</span><span style="color:#c2410c;font-weight:700">▲ 135</span><span style="color:#b91c1c">Unhealthy</span><span>300</span>
+        </div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:12px;">
+        <div style="flex:1; padding:12px; background:rgba(255,202,40,0.07); border-radius:8px; border:1px solid rgba(255,202,40,0.2);">
+          <div class="card-label">AQI</div>
+          <div style="font-size:28px; font-weight:800; color:var(--accent5); font-family:'DM Mono',monospace;">135</div>
+          <div style="font-size:11px; color:var(--muted);">Unhealthy for sensitive groups (children, elderly, respiratory conditions)</div>
+        </div>
+        <div style="flex:1; padding:12px; background:rgba(79,195,247,0.07); border-radius:8px; border:1px solid rgba(79,195,247,0.2);">
+          <div class="card-label">Humidity</div>
+          <div style="font-size:28px; font-weight:800; color:var(--accent1); font-family:'DM Mono',monospace;">37%</div>
+          <div style="font-size:11px; color:var(--muted);">Low — increases respiratory irritation, microbial aerosol survival</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== INTERCONNECTEDNESS ========== -->
+<div id="interconnect" class="section" style="padding:24px 32px 32px;">
+  <div class="section-title">Interconnectedness</div>
+  <div class="section-sub">HOW HUMAN · ANIMAL · ENVIRONMENT HEALTH ARE LINKED IN BETTAHALASURU</div>
+
+  <!-- FULL-PAGE GRAPH CARD -->
+  <div class="card" style="padding:0; overflow:hidden; border-radius:20px;">
+    <!-- Header + legend chips -->
+    <div style="padding:20px 24px 0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div style="font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; letter-spacing:0.4px;">
+        Click pathway to highlight · Hover nodes &amp; edges · Drag to reposition
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:7px;" id="pathway-legend"></div>
+    </div>
+
+    <!-- SVG canvas — tall so it dominates the screen -->
+    <div id="ic-wrapper" style="position:relative; width:100%; height:620px; margin-top:10px;">
+      <svg id="ic-svg" style="width:100%;height:100%;"></svg>
+      <div id="ic-tooltip" style="
+        position:absolute; background:rgba(15,23,42,0.95); color:#e2e8f0;
+        border-radius:12px; padding:13px 17px; font-size:12px; font-family:'DM Mono',monospace;
+        pointer-events:none; opacity:0; transition:opacity 0.15s; max-width:270px;
+        line-height:1.65; z-index:100; border:1px solid rgba(79,195,247,0.25);
+        box-shadow:0 8px 32px rgba(0,0,0,0.22);">
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Risk matrix + Rainfall vs Disease -->
+  <div class="grid-2" style="margin-top:24px;">
+    <div class="card">
+      <div class="card-title">Risk Matrix — Likelihood vs Impact</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;">Bubble size = urgency score · Hover for details</div>
+      <div style="height:300px;"><canvas id="icRiskMatrix"></canvas></div>
+    </div>
+    <div class="card green">
+      <div class="card-title">Rainfall vs Vector-Borne Disease Burden</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;">Environment → Human pathway · 2020–2024</div>
+      <div style="height:260px;"><canvas id="icRainfallChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Zoonotic transmission flow + Contamination heatmap -->
+  <div class="grid-2">
+    <div class="card orange">
+      <div class="card-title">Zoonotic & AMR Transmission Pressure (Animal → Human)</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;">Stacked pathways by route and severity</div>
+      <div style="height:260px;"><canvas id="icZoonoticChart"></canvas></div>
+    </div>
+    <div class="card purple">
+      <div class="card-title">Cross-Pillar Contamination Index</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:4px;">Each segment = a contamination pathway between pillars. Larger area = higher risk (0–100 scale).</div>
+      <!-- Color legend -->
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span style="font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(255,112,67,0.15);color:#b91c1c;font-family:'DM Mono',monospace;">🔴 High Risk (&gt;70)</span>
+        <span style="font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(255,202,40,0.15);color:#92400e;font-family:'DM Mono',monospace;">🟡 Medium Risk (50–70)</span>
+        <span style="font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(105,240,174,0.15);color:#15803d;font-family:'DM Mono',monospace;">🟢 Lower Risk (&lt;50)</span>
+        <span style="font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(79,195,247,0.15);color:#0284c7;font-family:'DM Mono',monospace;">🔵 Managed</span>
+      </div>
+      <div style="height:260px; display:flex; align-items:center; justify-content:center; position:relative; "><canvas id="icHeatmapChart"></canvas></div>
+      <div style="margin-top:8px;font-size:10px;color:var(--muted);line-height:1.6;padding:8px;background:rgba(255,112,67,0.05);border-radius:6px;border-left:3px solid #b91c1c;">
+        ⚠ <strong style="color:#b91c1c">Critical:</strong> Water TDS (Human→Env), Soil E. coli (Animal→Env), Lake contamination (Env→Human) and Effluent discharge (Human→Env) all score above 70 — indicating urgent intervention needed.
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: One Health composite score + Intervention impact -->
+  <div class="grid-2">
+    <div class="card yellow">
+      <div class="card-title">One Health Pillar Interaction Strength</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;">Bidirectional flow scores between pillars</div>
+      <div style="height:260px;"><canvas id="icFlowChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Projected Health Outcome — With vs Without Intervention</div>
+      <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:8px;">Composite risk score over 5 years</div>
+      <div style="height:260px;"><canvas id="icInterventionChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// NAV
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'interconnect') setTimeout(initGraph, 60);
+}
+
+// CHART DEFAULTS
+Chart.defaults.color = '#1e293b';
+Chart.defaults.borderColor = 'rgba(0,0,0,0.1)';
+Chart.defaults.font.family = "'DM Mono', monospace";
+Chart.defaults.font.size = 11;
+
+const BLUE = '#0284c7', GREEN = '#16a34a', ORANGE = '#dc2626', PURPLE = '#7e22ce', YELLOW = '#b45309';
+
+// ── CHANGE 3: Radar chart — centred via layout padding ──
+new Chart(document.getElementById('overviewRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Water Quality','Air Quality','Soil Health','Animal Health','Human NCD','Vector Disease','AMR Risk'],
+    datasets: [{
+      label: 'Current Status',
+      data: [28, 40, 35, 62, 55, 52, 20],
+      backgroundColor: 'rgba(2,132,199,0.12)',
+      borderColor: BLUE, pointBackgroundColor: BLUE, borderWidth: 2
+    },{
+      label: 'Target (80)',
+      data: [80, 80, 80, 80, 80, 80, 80],
+      backgroundColor: 'rgba(22,163,74,0.06)',
+      borderColor: GREEN, pointBackgroundColor: GREEN, borderWidth: 1, borderDash: [4,4]
+    }]
+  },
+  options: {
+    layout: { padding: { top: 10, bottom: 10, left: 40, right: 40 } },
+    scales: {
+      r: {
+        min:0, max:100,
+        ticks:{ display:false },
+        grid:{ color:'rgba(0,0,0,0.08)' },
+        pointLabels:{ font:{ size:11, weight:'700' }, color:'#0f172a' }
+      }
+    },
+    plugins: {
+      legend: { position:'bottom', labels:{ boxWidth:10, font:{ size:10 }, color:'#0f172a' } }
+    }
+  }
+});
+
+// DISEASES CHART
+new Chart(document.getElementById('diseasesChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Hypertension','Diabetes','TB','Anemia','Malaria','Dengue','COVID-19','Lepto.'],
+    datasets: [{
+      label: 'Relative Prevalence Score (0–100)',
+      data: [72, 65, 45, 55, 40, 55, 30, 18],
+      backgroundColor: [ORANGE, YELLOW, ORANGE, PURPLE, BLUE, ORANGE, '#ef5350', GREEN],
+      borderRadius: 6, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const desc = ['Rising (age 40+)','Lifestyle factors','Endemic, lower SES','Women & children','30–50 cases/yr','60 cases (2022 peak)','Post-pandemic','15 cases (2021)'];
+            return ` Score: ${ctx.raw}/100 — ${desc[ctx.dataIndex]}`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { grid: { color:'rgba(0,0,0,0.08)' }, max:100,
+           title: { display:true, text:'Prevalence Score (0 = absent, 100 = very high)', color:'#1e293b' } },
+      y: { grid: { display:false } }
+    }
+  }
+});
+
+// VECTOR CHART
+new Chart(document.getElementById('vectorChart'), {
+  type: 'line',
+  data: {
+    labels: ['2020','2021','2022','2023','2024'],
+    datasets: [
+      { label: 'Malaria', data: [45, 30, 50, 35, 40], borderColor: BLUE, backgroundColor: 'rgba(79,195,247,0.08)', tension:0.4, fill:true, borderWidth:2, pointBackgroundColor: BLUE },
+      { label: 'Dengue', data: [20, 15, 60, 25, 30], borderColor: ORANGE, backgroundColor: 'rgba(255,112,67,0.08)', tension:0.4, fill:true, borderWidth:2, pointBackgroundColor: ORANGE },
+      { label: 'Chikungunya', data: [15, 10, 20, 12, 18], borderColor: PURPLE, backgroundColor: 'rgba(171,71,188,0.06)', tension:0.4, fill:true, borderWidth:2, pointBackgroundColor: PURPLE },
+      { label: 'Leptospirosis', data: [5, 15, 8, 4, 6], borderColor: GREEN, backgroundColor: 'rgba(105,240,174,0.06)', tension:0.4, fill:true, borderWidth:2, pointBackgroundColor: GREEN },
+    ]
+  },
+  options: {
+    plugins: { legend: { position:'bottom', labels:{ boxWidth:8, font:{ size:10 }, color:'#0f172a' } } },
+    scales: {
+      x: { grid:{ color:'rgba(0,0,0,0.08)' } },
+      y: { grid:{ color:'rgba(0,0,0,0.08)' }, title:{ display:true, text:'Cases', color:'#1e293b' } }
+    }
+  }
+});
+
+// RABIES PROJECTION
+new Chart(document.getElementById('rabiesChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Year 1','Year 2','Year 3','Year 4','Year 5'],
+    datasets: [
+      { label: 'Infected (No ABC)', data: [9, 18, 32, 58, 96], backgroundColor: 'rgba(255,112,67,0.6)', borderColor: ORANGE, borderWidth:1, borderRadius:4 },
+      { label: 'Infected (With ABC)', data: [13, 22, 34, 50, 68], backgroundColor: 'rgba(171,71,188,0.6)', borderColor: PURPLE, borderWidth:1, borderRadius:4 },
+      { label: 'Infected (ABC + Vaccination)', data: [5, 6, 7, 7, 8], backgroundColor: 'rgba(105,240,174,0.6)', borderColor: GREEN, borderWidth:1, borderRadius:4 }
+    ]
+  },
+  options: {
+    plugins: { legend: { position:'bottom', labels:{ boxWidth:10, font:{ size:10 }, color:'#0f172a' } } },
+    scales: {
+      x: { grid:{ display:false } },
+      y: { grid:{ color:'rgba(0,0,0,0.08)' }, title:{ display:true, text:'Rabies Cases', color:'#1e293b' } }
+    }
+  }
+});
+
+// AMR CHART
+new Chart(document.getElementById('amrChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Doxy – Pig\nExcreta','Doxy – Hen\nExcreta','Permissible\nLimit'],
+    datasets: [{
+      label: 'Doxycycline (mg/g)',
+      data: [0.000002, 0.00348, 0.02],
+      backgroundColor: [GREEN, BLUE, 'rgba(255,112,67,0.3)'],
+      borderColor: [GREEN, BLUE, ORANGE],
+      borderWidth: 1, borderRadius: 6
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid:{ display:false } },
+      y: { grid:{ color:'rgba(0,0,0,0.08)' }, title:{ display:true, text:'mg/g', color:'#1e293b' } }
+    }
+  }
+});
+
+// WATER TDS CHART
+new Chart(document.getElementById('waterChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Effluent HH','Borewell (Closed)','Borewell (Open)','Effluent Common','Right Lake','Bund Water','Left Lake','Central Lake','Poultry BW','Piggery'],
+    datasets: [{
+      label: 'TDS (ppm)',
+      data: [1420, 1120, 1150, 912, 312, 305, 288, 297, 378, 204],
+      backgroundColor: [
+        'rgba(255,112,67,0.7)','rgba(255,112,67,0.6)','rgba(255,112,67,0.6)',
+        'rgba(255,202,40,0.6)','rgba(105,240,174,0.6)','rgba(105,240,174,0.6)',
+        'rgba(105,240,174,0.6)','rgba(105,240,174,0.6)','rgba(79,195,247,0.6)','rgba(79,195,247,0.6)'
+      ],
+      borderRadius: 4
+    },{
+      type: 'line',
+      label: 'WHO Limit (500 ppm)',
+      data: Array(10).fill(500),
+      borderColor: 'rgba(255,202,40,0.6)',
+      borderDash: [6,4], borderWidth: 2, pointRadius: 0, fill: false
+    }]
+  },
+  options: {
+    plugins: { legend: { position:'bottom', labels:{ boxWidth:10, font:{ size:10 }, color:'#0f172a' } } },
+    scales: {
+      x: { grid:{ display:false }, ticks:{ maxRotation:45, font:{ size:9 } } },
+      y: { grid:{ color:'rgba(0,0,0,0.08)' }, title:{ display:true, text:'TDS (ppm)', color:'#1e293b' } }
+    }
+  }
+});
+
+// DO CHART
+new Chart(document.getElementById('doChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      label: 'Water Sources',
+      data: [
+        {x:1420, y:1.8},{x:1120, y:6.55},{x:1150, y:6.17},{x:912, y:7.89},
+        {x:312, y:9.48},{x:305, y:8.62},{x:288, y:9.26},{x:297, y:9.13},{x:378, y:7.03},{x:204, y:8.91}
+      ],
+      backgroundColor: [ORANGE, ORANGE, ORANGE, YELLOW, GREEN, GREEN, GREEN, GREEN, BLUE, BLUE],
+      pointRadius: 8, pointHoverRadius: 10
+    }]
+  },
+  options: {
+    plugins: { legend: { display:false },
+      tooltip: { callbacks: { label: (ctx) => {
+        const names = ['Effluent HH','BW Closed','BW Open','Effluent','R.Lake','Bund','L.Lake','C.Lake','Poultry','Piggery'];
+        return `${names[ctx.dataIndex]}: TDS ${ctx.raw.x} ppm, DO ${ctx.raw.y} mg/L`;
+      }}}
+    },
+    scales: {
+      x: { grid:{ color:'rgba(0,0,0,0.08)' }, title:{ display:true, text:'TDS (ppm)', color:'#1e293b' } },
+      y: { grid:{ color:'rgba(0,0,0,0.08)' }, title:{ display:true, text:'Dissolved Oxygen (mg/L)', color:'#1e293b' } }
+    }
+  }
+});
+
+// SOIL CHART
+new Chart(document.getElementById('soilChart'), {
+  type: 'bar',
+  data: {
+    labels: ['SS1 Horse Stable','SS2 Agriculture','SS3 Banana Field'],
+    datasets: [
+      { label: 'NA (10⁻²) – Growth', data: [100, 100, 100], backgroundColor: 'rgba(255,112,67,0.6)', borderRadius:4 },
+      { label: 'NA (10⁻⁶) – Colony Count', data: [104, 12, 4], backgroundColor: 'rgba(79,195,247,0.6)', borderRadius:4 },
+      { label: 'EMB – E. coli Indicator', data: [1, 0, 0], backgroundColor: 'rgba(105,240,174,0.6)', borderRadius:4 }
+    ]
+  },
+  options: {
+    plugins: { legend: { position:'bottom', labels:{ boxWidth:10, font:{ size:10 }, color:'#0f172a' } } },
+    scales: {
+      x: { grid:{ display:false } },
+      y: { grid:{ color:'rgba(0,0,0,0.08)' } }
+    }
+  }
+});
+
+// AIR CHART
+new Chart(document.getElementById('airChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Current AQI (135)','Headroom to Max (200)'],
+    datasets: [{
+      data: [135, 65],
+      backgroundColor: ['rgba(255,202,40,0.8)','rgba(0,0,0,0.06)'],
+      borderColor: [YELLOW, 'transparent'],
+      borderWidth: 2
+    }]
+  },
+  options: {
+    cutout: '72%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { enabled: false }
+    }
+  },
+  plugins: [{
+    id: 'center',
+    beforeDraw(chart) {
+      const {ctx, chartArea:{top,bottom,left,right}} = chart;
+      const cx = (left+right)/2, cy = (top+bottom)/2;
+      ctx.save();
+      ctx.fillStyle = YELLOW;
+      ctx.font = 'bold 28px DM Mono, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('135', cx, cy-8);
+      ctx.fillStyle = '#334155';
+      ctx.font = '11px DM Mono, monospace';
+      ctx.fillText('AQI', cx, cy+14);
+      ctx.restore();
+    }
+  }]
+});
+
+
+
+// ═══════════════════════════════════════════════════════════════
+// INTERCONNECTEDNESS — 6-Pathway Rich Graph
+// ═══════════════════════════════════════════════════════════════
+
+// ── Pathway definitions (6 categories + Priority Interventions) ──
+const PATHWAYS = [
+  {
+    id: 'h2e', label: 'Human → Environment', emoji: '👤→🌿',
+    color: '#4fc3f7', darkColor: '#0288d1',
+    points: [
+      { text: 'Household effluents (TDS 1420 ppm) discharged to drains — 2.8× WHO limit of 500 ppm', severity: 'high' },
+      { text: 'Low DO (1.8 mg/L) in effluents signals heavy organic load from community waste', severity: 'high' },
+      { text: 'Unmanaged sewage drives Enterobacter aerogenes & E. coli at lake entry points', severity: 'high' },
+      { text: 'Open borewell tanks breed mosquitoes and proliferate microbial contamination', severity: 'med' },
+      { text: 'Community hygiene directly correlates with turbidity & pathogen burden in waterbodies', severity: 'med' },
+    ]
+  },
+  {
+    id: 'a2e', label: 'Animal → Environment', emoji: '🐾→🌿',
+    color: '#69f0ae', darkColor: '#00897b',
+    points: [
+      { text: 'Horse stable soil: TNTC microbial load with E. coli (green metallic sheen on EMB)', severity: 'high' },
+      { text: 'Piggery & poultry runoff carries doxycycline residues into the soil–water continuum', severity: 'med' },
+      { text: 'Animal manure applied to banana & agricultural fields elevates microbial diversity', severity: 'med' },
+      { text: 'Livestock excreta raises groundwater EC and TDS in nearby borewells', severity: 'med' },
+      { text: 'Poultry borewell water pH 6.61 — acidification likely linked to farm operations', severity: 'low' },
+    ]
+  },
+  {
+    id: 'e2h', label: 'Environment → Human', emoji: '🌿→👤',
+    color: '#ff7043', darkColor: '#bf360c',
+    points: [
+      { text: 'AQI 135 + humidity 37% amplifies particulate inhalation — worsens TB & respiratory burden', severity: 'high' },
+      { text: 'Enterobacter-contaminated lake water used by villagers for drinking & cleaning', severity: 'high' },
+      { text: 'Quarrying depletes groundwater → forced reliance on contaminated surface sources', severity: 'high' },
+      { text: '2022 high-rainfall year correlated with dengue spike (60 cases) & leptospirosis rise', severity: 'med' },
+      { text: 'Stagnant low-drainage zones breed Anopheles & Aedes — malaria/dengue vectors', severity: 'med' },
+    ]
+  },
+  {
+    id: 'a2h', label: 'Animal → Human', emoji: '🐾→👤',
+    color: '#ab47bc', darkColor: '#6a1b9a',
+    points: [
+      { text: '550+ stray dogs → rabies transmission risk; 13% infection rate post-ABC (no vaccination)', severity: 'high' },
+      { text: 'Leptospirosis: 15 cases (2021) via animal urine in floodwaters during heavy rain', severity: 'high' },
+      { text: 'Doxycycline residues sub-threshold now — but risk AMR transfer to human gut flora via food chain', severity: 'med' },
+      { text: 'Dog-bite incidents linked to ABC program gaps & non-vaccinated strays', severity: 'med' },
+    ]
+  },
+  {
+    id: 'h2a', label: 'Human → Animal', emoji: '👤→🐾',
+    color: '#ffca28', darkColor: '#f57f17',
+    points: [
+      { text: 'Doxycycline use patterns shaped by human farming economics and antibiotic access', severity: 'med' },
+      { text: 'Open food waste & dumping creates feeding grounds — sustains stray dog/cat populations', severity: 'high' },
+      { text: 'ABC program (17 dogs, Mar 2024) = direct human intervention in stray animal health', severity: 'low' },
+      { text: 'AI-based irrigation protects shared crop-livestock environment', severity: 'low' },
+    ]
+  },
+  {
+    id: 'priority', label: 'Priority Interventions', emoji: '🎯',
+    color: '#ef5350', darkColor: '#b71c1c',
+    points: [
+      { text: 'Install water treatment for borewell supplies — TDS/EC exceed WHO limits in 8/10 samples', severity: 'high' },
+      { text: 'Combine ABC with mandatory rabies vaccination — neutering alone is insufficient', severity: 'high' },
+      { text: 'Regular lake contamination monitoring for Enterobacter aerogenes', severity: 'high' },
+      { text: 'Continuous HPLC AMR surveillance in livestock excreta & water runoff', severity: 'med' },
+      { text: 'Emission controls to improve AQI — critical given low 37% humidity', severity: 'med' },
+    ]
+  },
+];
+
+const SEV_COLOR = { high: '#ff7043', med: '#ffca28', low: '#69f0ae' };
+const SEV_BG    = { high: 'rgba(255,112,67,0.12)', med: 'rgba(255,202,40,0.1)', low: 'rgba(105,240,174,0.1)' };
+
+
+
+// ── Build legend chips ──
+(function buildLegend() {
+  const legend = document.getElementById('pathway-legend');
+  PATHWAYS.forEach(p => {
+    const chip = document.createElement('div');
+    chip.id = 'chip-' + p.id;
+    chip.style.cssText = `
+      padding:5px 12px; border-radius:20px; font-size:10px; font-weight:600;
+      font-family:'DM Mono',monospace; cursor:pointer; transition:all 0.18s;
+      background:rgba(0,0,0,0.06); border:1px solid ${p.color}55; color:${p.color};
+      display:flex; align-items:center; gap:6px;
+    `;
+    chip.innerHTML = `<span>${p.emoji}</span><span>${p.label}</span>`;
+    chip.addEventListener('click', () => highlightPathway(p.id));
+    legend.appendChild(chip);
+  });
+})();
+
+// ── Active pathway filter ──
+let activePathway = null;
+function highlightPathway(id) {
+  if (activePathway === id) {
+    activePathway = null;
+  } else {
+    activePathway = id;
+  }
+  applyHighlight();
+}
+
+function applyHighlight() {
+  PATHWAYS.forEach(p => {
+    const chip = document.getElementById('chip-' + p.id);
+    const active = !activePathway || activePathway === p.id;
+    chip.style.opacity = active ? '1' : '0.35';
+    chip.style.background = (activePathway === p.id) ? p.color + '22' : 'rgba(0,0,0,0.06)';
+  });
+  // Update graph edges
+  if (graphState.linkEls) {
+    graphState.linkEls.forEach(le => {
+      const show = !activePathway || le.pathwayId === activePathway;
+      le.el.style.opacity = show ? '1' : '0.08';
+    });
+  }
+}
+
+// ── Graph state ──
+const graphState = { linkEls: null, nodeEls: null };
+let graphInited = false;
+
+function initGraph() {
+  if (graphInited) return;
+  graphInited = true;
+
+  const wrapper = document.getElementById('ic-wrapper');
+  const svg = document.getElementById('ic-svg');
+  const tooltip = document.getElementById('ic-tooltip');
+  const W = wrapper.clientWidth, H = wrapper.clientHeight;
+
+  // ── Node definitions ──
+  const nodes = [
+    { id:'human',   label:'👤', sub:'HUMAN',        color:'#4fc3f7', r:52, x:W*0.5,  y:H*0.15,
+      info:'<b style="color:#0284c7">Human Pillar</b><br>5,500 residents · PHC monitored<br>NCD burden, vector-borne & zoonotic disease risk' },
+    { id:'animal',  label:'🐾', sub:'ANIMAL',        color:'#69f0ae', r:52, x:W*0.13, y:H*0.75,
+      info:'<b style="color:#15803d">Animal Pillar</b><br>550+ strays · 700–1k livestock<br>Rabies 13% post-ABC · AMR monitored' },
+    { id:'environ', label:'🌿', sub:'ENVIRONMENT',   color:'#ff7043', r:52, x:W*0.87, y:H*0.75,
+      info:'<b style="color:#b91c1c">Environment Pillar</b><br>AQI 135 · Humidity 37%<br>8/10 water samples exceed WHO TDS · TNTC soil load' },
+    // Secondary nodes
+    { id:'water',  label:'💧', sub:'Water',          color:'#29b6f6', r:26, x:W*0.78, y:H*0.38,
+      info:'<b style="color:#29b6f6">Water Contamination</b><br>TDS 1420 ppm (household effluent)<br>Enterobacter in all lake entries<br>8/10 samples exceed WHO limit' },
+    { id:'air',    label:'💨', sub:'Air / AQI',      color:'#ffca28', r:24, x:W*0.88, y:H*0.52,
+      info:'<b style="color:#92400e">Air Quality</b><br>AQI 135 — unhealthy for sensitive groups<br>Humidity 37% amplifies respiratory risk' },
+    { id:'vector', label:'🦟', sub:'Vectors',        color:'#4fc3f7', r:26, x:W*0.5,  y:H*0.38,
+      info:'<b style="color:#0284c7">Vector-Borne Disease</b><br>Malaria 30–50/yr · Dengue 60 (2022)<br>Chikungunya 10–25/yr' },
+    { id:'rabies', label:'🐕', sub:'Rabies',         color:'#ffca28', r:24, x:W*0.28, y:H*0.45,
+      info:'<b style="color:#92400e">Rabies / Zoonosis</b><br>13% post-ABC infection rate<br>Leptospirosis 15 cases (2021)<br>550+ stray dogs' },
+    { id:'amr',    label:'💊', sub:'AMR',            color:'#ab47bc', r:22, x:W*0.38, y:H*0.62,
+      info:'<b style="color:#6b21a8">AMR Residues</b><br>Doxycycline in pig/hen excreta<br>Below threshold · Ongoing monitoring needed' },
+    { id:'soil',   label:'🌱', sub:'Soil',           color:'#69f0ae', r:22, x:W*0.22, y:H*0.60,
+      info:'<b style="color:#15803d">Soil Microbes</b><br>Horse stable: TNTC + E. coli indicator<br>Manure applied to agricultural fields' },
+    { id:'waste',  label:'🚰', sub:'Effluent',       color:'#ff7043', r:22, x:W*0.62, y:H*0.55,
+      info:'<b style="color:#b91c1c">Effluent & Waste</b><br>TDS 1420, DO 1.8 mg/L in drains<br>Open dumps sustain stray populations' },
+  ];
+
+  // Pathway-tagged edges
+  const edges = [
+    // Human → Environment (h2e) — blue
+    { s:'human',   t:'waste',   pathwayId:'h2e', label:'Sewage discharge',         info:'Household waste (TDS 1420 ppm) enters drains → lake entries show TNTC counts' },
+    { s:'waste',   t:'environ', pathwayId:'h2e', label:'Drain → lake & soil',      info:'Effluent (DO 1.8 mg/L) flows to lakes & groundwater, raising pathogen burden' },
+    { s:'human',   t:'vector',  pathwayId:'h2e', label:'Borewell tanks → breeding',info:'Open tanks and poor drainage create Anopheles/Aedes breeding habitats' },
+
+    // Animal → Environment (a2e) — green
+    { s:'animal',  t:'soil',    pathwayId:'a2e', label:'Manure → soil',            info:'Horse stable TNTC, pig/poultry excreta with doxycycline residues in fields' },
+    { s:'soil',    t:'water',   pathwayId:'a2e', label:'Runoff → waterbodies',     info:'Microbial-laden stable soil runoff reaches lake entries — E. coli on EMB confirmed' },
+    { s:'animal',  t:'amr',     pathwayId:'a2e', label:'Antibiotic residues',      info:'Doxycycline: pig 0.000002 mg/g, hen 0.00348 mg/g — both below 0.02 mg/g limit' },
+
+    // Environment → Human (e2h) — orange
+    { s:'water',   t:'human',   pathwayId:'e2h', label:'Contaminated drinking water',info:'Villagers use lake water → E. coli & Enterobacter → GI illness risk' },
+    { s:'air',     t:'human',   pathwayId:'e2h', label:'Poor AQI → respiratory',  info:'AQI 135 + low humidity → TB, COPD, respiratory infections in children & elderly' },
+    { s:'vector',  t:'human',   pathwayId:'e2h', label:'Mosquito transmission',   info:'Dengue 60 (2022), malaria 30–50/yr, chikungunya 10–25/yr from stagnant water zones' },
+    { s:'environ', t:'air',     pathwayId:'e2h', label:'Quarrying & emissions',   info:'Quarrying depletes groundwater & raises dust — forcing reliance on surface sources' },
+
+    // Animal → Human (a2h) — purple
+    { s:'rabies',  t:'human',   pathwayId:'a2h', label:'Rabies bite risk',        info:'13% rabies infection in neutered-only pop. 550+ strays. Dog bites reported.' },
+    { s:'animal',  t:'rabies',  pathwayId:'a2h', label:'Stray dog reservoir',     info:'ABC program (17 dogs, Mar 2024) neutered — but vaccination gaps leave 13% infected' },
+    { s:'amr',     t:'human',   pathwayId:'a2h', label:'AMR food-chain risk',     info:'Sub-threshold residues risk transferring resistance to human gut flora via food chain' },
+
+    // Human → Animal (h2a) — yellow
+    { s:'human',   t:'rabies',  pathwayId:'h2a', label:'ABC intervention',        info:'ABC program: 17 dogs neutered + anti-rabies shot (Mar 2024). Combined strategy essential.' },
+    { s:'human',   t:'amr',     pathwayId:'h2a', label:'Antibiotic use patterns', info:'Farming economics shape doxycycline use in livestock. Prescription monitoring needed.' },
+    { s:'waste',   t:'animal',  pathwayId:'h2a', label:'Dumps → stray feeding',  info:'Open food waste dumps sustain stray dog/cat populations, perpetuating rabies cycle' },
+
+    // Priority Interventions (priority) — red, hub-level
+    { s:'human',   t:'environ', pathwayId:'priority', label:'Water treatment needed',   info:'Borewell TDS/EC exceed WHO in 8/10 samples → install treatment systems urgently' },
+    { s:'animal',  t:'environ', pathwayId:'priority', label:'AMR & soil surveillance',  info:'Continuous HPLC monitoring of excreta & runoff to detect AMR threshold crossing' },
+    { s:'environ', t:'human',   pathwayId:'priority', label:'AQI & lake monitoring',    info:'Emission controls + regular lake Enterobacter testing — villagers drink this water' },
+  ];
+
+  const nodeMap = {};
+  nodes.forEach(n => nodeMap[n.id] = n);
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  // ── SVG defs: arrowheads per pathway ──
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const pathwayColors = {};
+  PATHWAYS.forEach(p => pathwayColors[p.id] = p.color);
+
+  PATHWAYS.forEach(p => {
+    const m = document.createElementNS('http://www.w3.org/2000/svg','marker');
+    m.setAttribute('id','arrow-'+p.id); m.setAttribute('markerWidth','7'); m.setAttribute('markerHeight','7');
+    m.setAttribute('refX','6'); m.setAttribute('refY','3.5'); m.setAttribute('orient','auto');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M0,0 L0,7 L7,3.5 Z'); path.setAttribute('fill', p.color);
+    m.appendChild(path); defs.appendChild(m);
+  });
+  // Glow filter
+  const filter = document.createElementNS('http://www.w3.org/2000/svg','filter');
+  filter.setAttribute('id','glow'); filter.setAttribute('x','-50%'); filter.setAttribute('y','-50%');
+  filter.setAttribute('width','200%'); filter.setAttribute('height','200%');
+  const fe = document.createElementNS('http://www.w3.org/2000/svg','feGaussianBlur');
+  fe.setAttribute('stdDeviation','4'); fe.setAttribute('result','blur');
+  const feMerge = document.createElementNS('http://www.w3.org/2000/svg','feMerge');
+  ['blur','SourceGraphic'].forEach(n => {
+    const mn = document.createElementNS('http://www.w3.org/2000/svg','feMergeNode');
+    if (n === 'blur') mn.setAttribute('in','blur'); else mn.setAttribute('in','SourceGraphic');
+    feMerge.appendChild(mn);
+  });
+  filter.appendChild(fe); filter.appendChild(feMerge); defs.appendChild(filter);
+  svg.appendChild(defs);
+
+  // ── Draw edges ──
+  const edgeGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+  edgeGroup.setAttribute('id','edge-group');
+  svg.appendChild(edgeGroup);
+
+  const linkEls = edges.map(edge => {
+    const pw = PATHWAYS.find(p => p.id === edge.pathwayId);
+    const color = pw ? pw.color : '#888';
+    const w = (edge.pathwayId === 'priority') ? 2.5 :
+              (nodes.find(n=>n.id===edge.s)?.r > 30 || nodes.find(n=>n.id===edge.t)?.r > 30) ? 2 : 1.5;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('stroke', color);
+    line.setAttribute('stroke-width', w);
+    line.setAttribute('stroke-opacity','0.7');
+    line.setAttribute('marker-end', `url(#arrow-${edge.pathwayId})`);
+    line.style.cursor = 'pointer';
+    line.style.transition = 'opacity 0.2s';
+    line.addEventListener('mouseenter', e => {
+      const pw2 = PATHWAYS.find(p=>p.id===edge.pathwayId);
+      showTip(e, `<div style="font-weight:700;color:${color};margin-bottom:5px;">${pw2 ? pw2.emoji+' '+pw2.label : ''}</div><div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">↗ ${edge.label}</div>${edge.info}`);
+    });
+    line.addEventListener('mouseleave', hideTip);
+    edgeGroup.appendChild(line);
+    return { el: line, ...edge };
+  });
+
+  graphState.linkEls = linkEls;
+
+  // ── Draw nodes ──
+  const nodeGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+  svg.appendChild(nodeGroup);
+
+  const nodeEls = nodes.map(nd => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.style.cursor = 'grab';
+
+    // Outer glow ring
+    const glow = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    glow.setAttribute('r', nd.r + 12);
+    glow.setAttribute('fill', nd.color);
+    glow.setAttribute('opacity', nd.r > 40 ? '0.07' : '0.05');
+    g.appendChild(glow);
+
+    // Main circle
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('r', nd.r);
+    c.setAttribute('fill', nd.r > 40 ? nd.color : '#f8fafc');
+    c.setAttribute('fill-opacity', nd.r > 40 ? '0.15' : '0.97');
+    c.setAttribute('stroke', nd.color);
+    c.setAttribute('stroke-width', nd.r > 40 ? '2.5' : '2');
+    g.appendChild(c);
+
+    // Emoji
+    const em = document.createElementNS('http://www.w3.org/2000/svg','text');
+    em.setAttribute('text-anchor','middle');
+    em.setAttribute('dominant-baseline','middle');
+    em.setAttribute('font-size', nd.r > 40 ? '26' : '16');
+    em.setAttribute('y', nd.r > 40 ? '-8' : '-5');
+    em.textContent = nd.label;
+    g.appendChild(em);
+
+    // Sub-label
+    const sub = document.createElementNS('http://www.w3.org/2000/svg','text');
+    sub.setAttribute('text-anchor','middle');
+    sub.setAttribute('dominant-baseline','middle');
+    sub.setAttribute('font-size', nd.r > 40 ? '11' : '9');
+    sub.setAttribute('font-weight','700');
+    sub.setAttribute('font-family',"'DM Mono',monospace");
+    sub.setAttribute('fill', nd.r > 40 ? nd.color : '#334155');
+    sub.setAttribute('y', nd.r > 40 ? '14' : '11');
+    sub.textContent = nd.sub;
+    g.appendChild(sub);
+
+    // Drag
+    let dragging = false, ox, oy, sx, sy;
+    g.addEventListener('mousedown', e => {
+      dragging = false; ox = e.clientX; oy = e.clientY; sx = nd.x; sy = nd.y;
+      e.preventDefault();
+      const mm = e2 => {
+        if (Math.abs(e2.clientX-ox)>3||Math.abs(e2.clientY-oy)>3) dragging=true;
+        nd.x = Math.max(nd.r+4, Math.min(W-nd.r-4, sx + e2.clientX - ox));
+        nd.y = Math.max(nd.r+4, Math.min(H-nd.r-4, sy + e2.clientY - oy));
+        tick = Math.min(tick, 40); // re-energize
+        updatePos();
+      };
+      const mu = () => {
+        window.removeEventListener('mousemove',mm);
+        window.removeEventListener('mouseup',mu);
+        if (!dragging) showTip(e, nd.info);
+      };
+      window.addEventListener('mousemove',mm);
+      window.addEventListener('mouseup',mu);
+    });
+    g.addEventListener('mouseleave', hideTip);
+    nodeGroup.appendChild(g);
+    return { el: g };
+  });
+  graphState.nodeEls = nodeEls;
+
+  // ── Force simulation ──
+  let tick = 0;
+  function applyForces() {
+    const REP=4000, DAMP=0.78;
+    const fx=new Float32Array(nodes.length), fy=new Float32Array(nodes.length);
+    // Repulsion
+    for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
+      let dx=nodes[j].x-nodes[i].x, dy=nodes[j].y-nodes[i].y;
+      let d=Math.sqrt(dx*dx+dy*dy)||0.1;
+      const minD = nodes[i].r+nodes[j].r+20;
+      if (d < minD) {
+        const f = REP/(d*d), nx2=dx/d, ny2=dy/d;
+        fx[i]-=f*nx2; fy[i]-=f*ny2; fx[j]+=f*nx2; fy[j]+=f*ny2;
+      } else {
+        const f=REP*0.3/(d*d), nx2=dx/d, ny2=dy/d;
+        fx[i]-=f*nx2; fy[i]-=f*ny2; fx[j]+=f*nx2; fy[j]+=f*ny2;
+      }
+    }
+    // Edge attraction
+    edges.forEach(e => {
+      const si=nodes.findIndex(n=>n.id===e.s), ti=nodes.findIndex(n=>n.id===e.t);
+      if (si<0||ti<0) return;
+      const dx=nodes[ti].x-nodes[si].x, dy=nodes[ti].y-nodes[si].y;
+      const d=Math.sqrt(dx*dx+dy*dy)||1;
+      const ideal=(nodes[si].r+nodes[ti].r)*3.0;
+      const f=0.008*(d-ideal);
+      fx[si]+=f*dx/d; fy[si]+=f*dy/d;
+      fx[ti]-=f*dx/d; fy[ti]-=f*dy/d;
+    });
+    // Centre attraction
+    nodes.forEach((n,i) => {
+      fx[i]+=(W/2-n.x)*0.004; fy[i]+=(H/2-n.y)*0.004;
+    });
+    nodes.forEach((n,i) => {
+      n.vx=((n.vx||0)+fx[i])*DAMP; n.vy=((n.vy||0)+fy[i])*DAMP;
+      n.x=Math.max(n.r+4,Math.min(W-n.r-4,n.x+n.vx));
+      n.y=Math.max(n.r+4,Math.min(H-n.r-4,n.y+n.vy));
+    });
+  }
+
+  function updatePos() {
+    linkEls.forEach(le => {
+      const s=nodeMap[le.s], t=nodeMap[le.t];
+      if (!s||!t) return;
+      const dx=t.x-s.x, dy=t.y-s.y, d=Math.sqrt(dx*dx+dy*dy)||1;
+      le.el.setAttribute('x1', s.x+dx/d*(s.r+2));
+      le.el.setAttribute('y1', s.y+dy/d*(s.r+2));
+      le.el.setAttribute('x2', t.x-dx/d*(t.r+10));
+      le.el.setAttribute('y2', t.y-dy/d*(t.r+10));
+    });
+    nodeEls.forEach((ne,i) => ne.el.setAttribute('transform',`translate(${nodes[i].x},${nodes[i].y})`));
+  }
+
+  function loop() {
+    if (tick < 220) { applyForces(); tick++; }
+    updatePos();
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // ── Tooltip ──
+  function showTip(e, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.opacity = '1';
+    moveTip(e);
+    document.addEventListener('mousemove', moveTip);
+  }
+  function hideTip() {
+    tooltip.style.opacity = '0';
+    document.removeEventListener('mousemove', moveTip);
+  }
+  function moveTip(e) {
+    const rect = wrapper.getBoundingClientRect();
+    let x = e.clientX - rect.left + 16, y = e.clientY - rect.top + 16;
+    if (x + 290 > W) x = e.clientX - rect.left - 294;
+    if (y + 140 > H) y = e.clientY - rect.top - 144;
+    tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px';
+  }
+}
+
+// ══════════════════════════════════════════════
+// INTERCONNECTEDNESS — ADDITIONAL CHARTS
+// ══════════════════════════════════════════════
+
+// 1. RISK MATRIX — bubble chart
+new Chart(document.getElementById('icRiskMatrix'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      { label:'Water Contamination',         data:[{x:9,y:9,r:22}], backgroundColor:'rgba(255,112,67,0.65)',  borderColor:ORANGE, borderWidth:1.5 },
+      { label:'E. coli in Lakes',            data:[{x:9,y:8,r:19}], backgroundColor:'rgba(255,112,67,0.50)',  borderColor:ORANGE, borderWidth:1.5 },
+      { label:'Vector-Borne Diseases',       data:[{x:7,y:7,r:18}], backgroundColor:'rgba(79,195,247,0.55)',  borderColor:BLUE,   borderWidth:1.5 },
+      { label:'Rabies / Stray Dogs',         data:[{x:6,y:8,r:16}], backgroundColor:'rgba(255,202,40,0.60)',  borderColor:YELLOW, borderWidth:1.5 },
+      { label:'Soil Microbial Load',         data:[{x:7,y:6,r:15}], backgroundColor:'rgba(171,71,188,0.50)',  borderColor:PURPLE, borderWidth:1.5 },
+      { label:'Air Quality (AQI 135)',        data:[{x:5,y:7,r:14}], backgroundColor:'rgba(255,202,40,0.45)',  borderColor:YELLOW, borderWidth:1.5 },
+      { label:'AMR from Livestock',          data:[{x:3,y:6,r:11}], backgroundColor:'rgba(105,240,174,0.55)', borderColor:GREEN,  borderWidth:1.5 },
+      { label:'NCD Burden',                  data:[{x:7,y:9,r:13}], backgroundColor:'rgba(79,195,247,0.40)',  borderColor:BLUE,   borderWidth:1.5 },
+    ]
+  },
+  options: {
+    scales: {
+      x:{ min:1,max:10, title:{ display:true,text:'Likelihood →',color:'#1e293b' }, grid:{ color:'rgba(0,0,0,0.07)' }, ticks:{ display:false } },
+      y:{ min:1,max:10, title:{ display:true,text:'Impact →',color:'#1e293b' },     grid:{ color:'rgba(0,0,0,0.07)' }, ticks:{ display:false } }
+    },
+    plugins:{
+      legend:{ position:'bottom', labels:{ boxWidth:9, font:{ size:9 }, padding:6, color:'#0f172a' } },
+      tooltip:{ callbacks:{ label: ctx => `${ctx.dataset.label}: L=${ctx.raw.x}, I=${ctx.raw.y}` }}
+    }
+  }
+});
+
+// 2. RAINFALL vs VECTOR DISEASE — dual-axis line
+new Chart(document.getElementById('icRainfallChart'), {
+  type: 'line',
+  data: {
+    labels: ['2020','2021','2022','2023','2024'],
+    datasets: [
+      {
+        label:'Rainfall Index',
+        data:[62,70,95,58,72],
+        borderColor:'rgba(79,195,247,0.9)', backgroundColor:'rgba(79,195,247,0.08)',
+        tension:0.4, fill:true, borderWidth:2.5, pointRadius:5,
+        pointBackgroundColor: BLUE, yAxisID:'y'
+      },
+      {
+        label:'Dengue Cases',
+        data:[20,15,60,25,30],
+        borderColor:ORANGE, backgroundColor:'rgba(255,112,67,0.07)',
+        tension:0.4, fill:true, borderWidth:2, pointRadius:5,
+        pointBackgroundColor:ORANGE, borderDash:[0], yAxisID:'y1'
+      },
+      {
+        label:'Malaria Cases',
+        data:[45,30,50,35,40],
+        borderColor:PURPLE, backgroundColor:'rgba(171,71,188,0.06)',
+        tension:0.4, fill:false, borderWidth:2, pointRadius:4,
+        pointBackgroundColor:PURPLE, borderDash:[4,3], yAxisID:'y1'
+      },
+      {
+        label:'Leptospirosis',
+        data:[5,15,8,4,6],
+        borderColor:GREEN, fill:false, borderWidth:1.5,
+        tension:0.4, pointRadius:4, pointBackgroundColor:GREEN, borderDash:[2,3], yAxisID:'y1'
+      }
+    ]
+  },
+  options: {
+    interaction:{ mode:'index', intersect:false },
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, font:{ size:9 }, padding:8, color:'#0f172a' }}},
+    scales:{
+      x:{ grid:{ color:'rgba(0,0,0,0.07)' }},
+      y:{ position:'left',  title:{ display:true, text:'Rainfall Index', color:BLUE }, grid:{ color:'rgba(0,0,0,0.07)' }, ticks:{ color:BLUE }},
+      y1:{ position:'right', title:{ display:true, text:'Disease Cases', color:ORANGE }, grid:{ drawOnChartArea:false }, ticks:{ color:ORANGE }}
+    }
+  }
+});
+
+// 3. ZOONOTIC TRANSMISSION — stacked horizontal bar
+new Chart(document.getElementById('icZoonoticChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Rabies (Dog Bite)','Leptospirosis (Urine)','AMR Food Chain','Avian Influenza Risk','Brucellosis Risk'],
+    datasets:[
+      { label:'Direct Contact',    data:[55,20,0,15,25],  backgroundColor:'rgba(255,112,67,0.70)',  borderRadius:3 },
+      { label:'Environmental Route',data:[20,60,40,30,20], backgroundColor:'rgba(255,202,40,0.65)',  borderRadius:3 },
+      { label:'Food / Water Chain', data:[10,10,55,25,40], backgroundColor:'rgba(171,71,188,0.55)',  borderRadius:3 },
+      { label:'Vector Mediated',    data:[15, 5, 5,30,15], backgroundColor:'rgba(79,195,247,0.55)',  borderRadius:3 },
+    ]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, font:{ size:9 }, padding:8, color:'#0f172a' }}},
+    scales:{
+      x:{ stacked:true, max:100, title:{ display:true, text:'Transmission Pressure (relative %)', color:'#1e293b' }, grid:{ color:'rgba(0,0,0,0.07)' }},
+      y:{ stacked:true, grid:{ display:false }, ticks:{ font:{ size:9 }}}
+    }
+  }
+});
+
+// 4. CROSS-PILLAR CONTAMINATION — polar area (heatmap-style)
+new Chart(document.getElementById('icHeatmapChart'), {
+  type: 'polarArea',
+  data: {
+    labels:[
+      'Water TDS (Human→Env)','Soil E. coli (Animal→Env)',
+      'AMR Residues (Animal→Env)','Lake Enterobacter (Env→Human)',
+      'AQI Respiratory (Env→Human)','Rabies Pressure (Animal→Human)',
+      'Effluent Discharge (Human→Env)','Stray Feeding (Human→Animal)'
+    ],
+    datasets:[{
+      data:[80,85,22,72,67,50,80,45],
+      backgroundColor:[
+        'rgba(255,112,67,0.55)','rgba(255,112,67,0.60)',
+        'rgba(105,240,174,0.55)','rgba(255,112,67,0.50)',
+        'rgba(255,202,40,0.55)','rgba(255,202,40,0.50)',
+        'rgba(255,112,67,0.45)','rgba(79,195,247,0.45)'
+      ],
+      borderColor:[ORANGE,ORANGE,GREEN,ORANGE,YELLOW,YELLOW,ORANGE,BLUE],
+      borderWidth:1.5
+    }]
+  },
+  options:{
+    scales:{ r:{ min:0,max:100, ticks:{ display:false }, grid:{ color:'rgba(0,0,0,0.08)' }}},
+    plugins:{
+      legend:{ position:'bottom', labels:{ boxWidth:9, font:{ size:9 }, padding:5, color:'#0f172a' }},
+      tooltip:{ callbacks:{ label: ctx => `Risk index: ${ctx.raw}/100` }}
+    }
+  }
+});
+
+// 5. PILLAR INTERACTION STRENGTH — radar
+new Chart(document.getElementById('icFlowChart'), {
+  type: 'bar',
+  data: {
+    labels:['H→E\nEffluent','A→E\nExcreta','E→H\nWater','E→H\nAir','A→H\nZoonosis','H→A\nABC/Drugs'],
+    datasets:[
+      { label:'Current Pressure', data:[80,65,72,67,55,40],
+        backgroundColor:[
+          'rgba(79,195,247,0.65)','rgba(105,240,174,0.65)',
+          'rgba(255,112,67,0.65)','rgba(255,202,40,0.60)',
+          'rgba(171,71,188,0.65)','rgba(255,202,40,0.50)'
+        ], borderRadius:6 },
+      { label:'After Intervention', data:[30,30,35,45,20,55],
+        backgroundColor:'rgba(105,240,174,0.25)',
+        borderColor:GREEN, borderWidth:1.5, borderRadius:6, type:'bar'
+      }
+    ]
+  },
+  options:{
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, font:{ size:9 }, padding:8, color:'#0f172a' }}},
+    scales:{
+      x:{ grid:{ display:false }, ticks:{ font:{ size:9 }}},
+      y:{ max:100, title:{ display:true, text:'Interaction Strength (0–100)', color:'#1e293b' }, grid:{ color:'rgba(0,0,0,0.07)' }}
+    }
+  }
+});
+
+// 6. INTERVENTION OUTCOME — line projection
+new Chart(document.getElementById('icInterventionChart'), {
+  type: 'line',
+  data: {
+    labels:['2025','2026','2027','2028','2029','2030'],
+    datasets:[
+      {
+        label:'No Intervention (Composite Risk)',
+        data:[72,78,85,91,96,100],
+        borderColor:'rgba(255,112,67,0.9)', backgroundColor:'rgba(255,112,67,0.08)',
+        tension:0.4, fill:true, borderWidth:2.5, pointRadius:4, pointBackgroundColor:ORANGE
+      },
+      {
+        label:'Partial Intervention',
+        data:[72,65,58,52,47,44],
+        borderColor:'rgba(255,202,40,0.9)', backgroundColor:'rgba(255,202,40,0.06)',
+        tension:0.4, fill:true, borderWidth:2, pointRadius:4, pointBackgroundColor:YELLOW, borderDash:[5,3]
+      },
+      {
+        label:'Full One Health Protocol',
+        data:[72,58,44,34,26,20],
+        borderColor:'rgba(105,240,174,0.9)', backgroundColor:'rgba(105,240,174,0.08)',
+        tension:0.4, fill:true, borderWidth:2.5, pointRadius:5, pointBackgroundColor:GREEN
+      }
+    ]
+  },
+  options:{
+    interaction:{ mode:'index', intersect:false },
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, font:{ size:9 }, padding:8, color:'#0f172a' }}},
+    scales:{
+      x:{ grid:{ color:'rgba(0,0,0,0.07)' }},
+      y:{ min:0,max:110, title:{ display:true, text:'Composite Risk Score', color:'#1e293b' }, grid:{ color:'rgba(0,0,0,0.07)' }}
+    }
+  }
+});
+</script>
+</body>
+</html>
+
+
+<br><br>
+
+<table width="100%">
+<tr>
+<td  BGCOLOR=#ada7a6>
+<font size=1>
+&nbsp;&nbsp;&copy 2025 &nbsp;&nbsp;Equine Biotech&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+</font>
+</td>
+</tr>
+</table>
+       
+<script>
+var prevScrollpos = window.pageYOffset;
+window.onscroll = function() {
+var currentScrollPos = window.pageYOffset;
+  if (prevScrollpos > currentScrollPos) {
+    document.getElementById("navbar").style.top = "0";
+  } else {
+    document.getElementById("navbar").style.top = "-50px";
+  }
+  prevScrollpos = currentScrollPos;
+}
+</script>
+
+
+</body>
+</html>
+
+
